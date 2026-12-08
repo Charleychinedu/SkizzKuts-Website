@@ -86,4 +86,4 @@ GET  /api/notifications                       POST /api/notifications/read      
 Serve over HTTPS, set a strong `JWT_SECRET`, change the barber password, set `FRONTEND_ORIGIN` to your real domain,
 and build the frontend with `npm run build` (serve `frontend/dist`, proxy `/api` to PHP).
 
-For Netlify, deploy `frontend/`. Its `netlify.toml` excludes only the non-secret `APP_NAME` and `DB_NAME` identifiers from secret scanning; keep credentials such as `JWT_SECRET`, database passwords, and SMTP passwords out of the frontend build environment.
+For Netlify, deploy `frontend/`. Keep backend settings and credentials such as `JWT_SECRET`, database credentials, barber credentials, and SMTP settings on the API host, not in the frontend site's Netlify environment; the frontend only needs `VITE_API_URL` if the API is not served at `/api`. The root `.env` is local-only and must not be committed. The frontend's `netlify.toml` excludes only the non-secret `APP_NAME` and `DB_NAME` identifiers from secret scanning.
