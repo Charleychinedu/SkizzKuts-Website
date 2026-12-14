@@ -26,7 +26,12 @@ async function request(path, { method = 'GET', body } = {}) {
   } catch {
     throw new ApiError('Cannot reach the server. Check your connection.', 0)
   }
-  const data = await res.json().catch(() => ({}))
+  let data
+  try {
+    data = await res.json()
+  } catch {
+    throw new ApiError('The API returned an invalid response. Check VITE_API_URL and confirm the API is reachable.', res.status)
+  }
   if (!res.ok) throw new ApiError(data.error || 'Something went wrong.', res.status, data.errors || {})
   return data
 }
@@ -36,7 +41,13 @@ export const api = {
   me: () => request('/auth/me'),
   logout: () => request('/auth/logout', { method: 'POST' }),
 
-  styles: () => request('/styles'),
+  styles: async () => {
+    const data = await request('/styles')
+    if (!Array.isArray(data?.styles) || !Array.isArray(data?.tiers)) {
+      throw new ApiError('The API returned an incomplete menu. Check that VITE_API_URL points to the PHP API.', 502)
+    }
+    return data
+  },
   updateStyle: (id, b) => request(`/styles/${id}`, { method: 'PATCH', body: b }),
 
   slots: (date) => request(`/slots?date=${date}`),
